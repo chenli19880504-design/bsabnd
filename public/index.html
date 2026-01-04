@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBTI性格测试 - 中老年交友匹配</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+            margin: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #333;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+            line-height: 1.6;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+        
+        .question-container {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .question-container.active {
+            display: block;
+        }
+        
+        .question {
+            font-size: 1.4em;
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+        
+        .options {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-size: 1.1em;
+        }
+        
+        .option:hover {
+            background: #e9ecef;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .option.selected {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            gap: 20px;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn-prev {
+            background: #6c757d;
+            color: white;
+            flex: 1;
+        }
+        
+        .btn-prev:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+        
+        .btn-next {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            flex: 2;
+        }
+        
+        .btn-next:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        .result-container {
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .result-container.active {
+            display: block;
+        }
+        
+        .mbti-type {
+            font-size: 4em;
+            font-weight: bold;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+        
+        .mbti-description {
+            font-size: 1.3em;
+            color: #666;
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+        
+        .contact-form {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+        
+        .contact-form h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .waiting-container {
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .waiting-container.active {
+            display: block;
+        }
+        
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 30px;
+        }
+        
+        .waiting-message {
+            font-size: 1.3em;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        
+        .waiting-time {
+            font-size: 1.1em;
+            color: #999;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .question {
+                font-size: 1.2em;
+            }
+            
+            .mbti-type {
+                font-size: 3em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>MBTI性格测试</h1>
+            <p>专业的性格分析，帮您找到志同道合的朋友</p>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        
+        <!-- 测试题目 -->
+        <div id="testContainer">
+            <div class="question-container active" id="question-0">
+                <div class="question">正在加载题目...</div>
+                <div class="options"></div>
+            </div>
+        </div>
+        
+        <!-- 导航按钮 -->
+        <div class="navigation">
+            <button class="btn btn-prev" id="prevBtn" onclick="previousQuestion()" disabled>上一题</button>
+            <button class="btn btn-next" id="nextBtn" onclick="nextQuestion()" disabled>下一题</button>
+        </div>
+        
+        <!-- 测试结果 -->
+        <div class="result-container" id="resultContainer">
+            <div class="mbti-type" id="mbtiType"></div>
+            <div class="mbti-description" id="mbtiDescription"></div>
+            
+            <div class="contact-form">
+                <h3>填写联系方式，方便朋友添加您</h3>
+                <form id="contactForm">
+                    <div class="form-group">
+                        <label for="contactType">联系方式类型</label>
+                        <select id="contactType" required>
+                            <option value="">请选择</option>
+                            <option value="qq">QQ号</option>
+                            <option value="dingtalk">钉钉号</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="contactInfo">联系方式</label>
+                        <input type="text" id="contactInfo" placeholder="请输入您的QQ号或钉钉号" required>
+                    </div>
+                    <button type="submit" class="btn btn-next">提交联系方式</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- 等待匹配 -->
+        <div class="waiting-container" id="waitingContainer">
+            <div class="spinner"></div>
+            <div class="waiting-message">正在为您匹配合适的朋友...</div>
+            <div class="waiting-time">预计需要3-5分钟，请耐心等待</div>
+        </div>
+    </div>
+
+    <script>
+        let currentQuestion = 0;
+        let answers = [];
+        let questions = [];
+        let testId = null;
+        let userData = {};
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadQuestions();
+        });
+
+        // 加载题目
+        async function loadQuestions() {
+            try {
+                const response = await fetch('/api/questions');
+                questions = await response.json();
+                displayQuestion(0);
+            } catch (error) {
+                console.error('加载题目失败:', error);
+            }
+        }
+
+        // 显示题目
+        function displayQuestion(index) {
+            const question = questions[index];
+            const container = document.getElementById(`question-${index}`);
+            
+            if (!container) {
+                const newContainer = document.createElement('div');
+                newContainer.className = 'question-container';
+                newContainer.id = `question-${index}`;
+                newContainer.innerHTML = `
+                    <div class="question">${question.question}</div>
+                    <div class="options"></div>
+                `;
+                document.getElementById('testContainer').appendChild(newContainer);
+            }
+            
+            const questionEl = document.querySelector(`#question-${index} .question`);
+            const optionsEl = document.querySelector(`#question-${index} .options`);
+            
+            questionEl.textContent = question.question;
+            optionsEl.innerHTML = '';
+            
+            question.options.forEach((option, i) => {
+                const optionEl = document.createElement('div');
+                optionEl.className = 'option';
+                optionEl.textContent = option.text;
+                optionEl.onclick = () => selectOption(index, option.value, optionEl);
+                optionsEl.appendChild(optionEl);
+            });
+            
+            // 隐藏所有题目，只显示当前题目
+            document.querySelectorAll('.question-container').forEach(container => {
+                container.classList.remove('active');
+            });
+            document.getElementById(`question-${index}`).classList.add('active');
+            
+            updateProgress();
+            updateButtons();
+        }
+
+        // 选择选项
+        function selectOption(questionIndex, value, element) {
+            answers[questionIndex] = value;
+            
+            // 更新选中状态
+            document.querySelectorAll(`#question-${questionIndex} .option`).forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            
+            // 特殊处理性别、年龄和交友偏好
+            if (questionIndex === 1) { // 性别
+                userData.gender = value;
+            } else if (questionIndex === 2) { // 年龄
+                userData.age = value;
+            } else if (questionIndex === 14) { // 交友偏好
+                userData.friendGenderPreference = value;
+            }
+            
+            updateButtons();
+        }
+
+        // 下一题
+        function nextQuestion() {
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                displayQuestion(currentQuestion);
+            } else {
+                submitTest();
+            }
+        }
+
+        // 上一题
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                displayQuestion(currentQuestion);
+            }
+        }
+
+        // 更新进度条
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        // 更新按钮状态
+        function updateButtons() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            prevBtn.disabled = currentQuestion === 0;
+            nextBtn.disabled = !answers[currentQuestion];
+            
+            if (currentQuestion === questions.length - 1) {
+                nextBtn.textContent = '提交测试';
+            } else {
+                nextBtn.textContent = '下一题';
+            }
+        }
+
+        // 提交测试
+        async function submitTest() {
+            try {
+                const response = await fetch('/api/submit-test', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        answers: answers,
+                        gender: userData.gender,
+                        age: userData.age,
+                        friendGenderPreference: userData.friendGenderPreference,
+                        friendAgePreference: userData.age // 假设希望匹配同龄人
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    testId = result.testId;
+                    showResult(result.mbtiType, result.description);
+                } else {
+                    alert('提交失败: ' + result.error);
+                }
+            } catch (error) {
+                console.error('提交测试失败:', error);
+                alert('提交失败，请重试');
+            }
+        }
+
+        // 显示结果
+        function showResult(mbtiType, description) {
+            document.getElementById('testContainer').style.display = 'none';
+            document.querySelector('.navigation').style.display = 'none';
+            document.getElementById('resultContainer').classList.add('active');
+            
+            document.getElementById('mbtiType').textContent = mbtiType;
+            document.getElementById('mbtiDescription').textContent = description;
+        }
+
+        // 提交联系方式
+        document.getElementById('contactForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const contactType = document.getElementById('contactType').value;
+            const contactInfo = document.getElementById('contactInfo').value;
+            
+            try {
+                const response = await fetch('/api/submit-contact', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        testId: testId,
+                        contactInfo: contactInfo,
+                        contactType: contactType
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showWaiting();
+                } else {
+                    alert('提交失败: ' + result.error);
+                }
+            } catch (error) {
+                console.error('提交联系方式失败:', error);
+                alert('提交失败，请重试');
+            }
+        });
+
+        // 显示等待页面
+        function showWaiting() {
+            document.getElementById('resultContainer').classList.remove('active');
+            document.getElementById('waitingContainer').classList.add('active');
+            
+            // 定期检查匹配状态
+            checkMatchStatus();
+        }
+
+        // 检查匹配状态
+        async function checkMatchStatus() {
+            if (!testId) return;
+            
+            try {
+                const response = await fetch(`/api/status/${testId}`);
+                const result = await response.json();
+                
+                if (result.status === 'matched') {
+                    showMatchSuccess();
+                } else {
+                    // 继续检查
+                    setTimeout(checkMatchStatus, 5000); // 每5秒检查一次
+                }
+            } catch (error) {
+                console.error('检查状态失败:', error);
+                setTimeout(checkMatchStatus, 5000);
+            }
+        }
+
+        // 显示匹配成功
+        function showMatchSuccess() {
+            document.getElementById('waitingContainer').innerHTML = `
+                <div style="text-align: center; padding: 40px;">
+                    <div style="font-size: 4em; margin-bottom: 20px;">🎉</div>
+                    <h2 style="color: #28a745; margin-bottom: 20px;">匹配成功！</h2>
+                    <p style="font-size: 1.2em; color: #666; margin-bottom: 30px;">
+                        恭喜您！我们已经为您找到了合适的朋友。<br>
+                        对方将会通过您提供的联系方式添加您为好友。<br>
+                        请保持联系方式畅通，期待您的友谊！
+                    </p>
+                    <button class="btn btn-next" onclick="location.reload()">重新测试</button>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
